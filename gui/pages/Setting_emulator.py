@@ -105,6 +105,8 @@ def set_emulator(config):
             ui.checkbox(config.get_text("config_close_even_if_error")).bind_value(config.userconfigdict, 'CLOSE_BAAH_ERROR').bind_visibility_from(config.userconfigdict, "CLOSE_BAAH_FINISH")
 
     # 登录超时重启模拟器
+    with info_tip(config, "config_wait_sec_after_emulator_on"):
+        ui.number(config.get_text("config_wait_sec_after_emulator_on"), min=3, precision=0, step=1, suffix="s").bind_value(config.userconfigdict, "WAIT_SEC_AFTER_EMULATOR_START", forward= lambda x: int(x)).classes("baah-w-short")
     with info_tip(config, "tip_login_timeout"):
         ui.number(config.get_text("config_login_timeout"), min=180, precision=0, step=1, suffix="s").bind_value(config.userconfigdict, "GAME_LOGIN_TIMEOUT", forward= lambda x: int(x)).classes("baah-w-short")
     with info_tip(config, "tip_max_emulator_restart_times"):

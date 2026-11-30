@@ -178,13 +178,6 @@ def get_config_list(lst_config: MyConfigger, logArea, parsed_obj_dict) -> list:
         ),
         # ConfigPanel("setting_server", lambda: set_server(lst_config), i18n_config=lst_config, panel_types = [ConfigPanelType.BAAH_Bsic_Settings]),
         ConfigPanel(
-            "setting_emulator",
-            lambda: set_emulator(lst_config),
-            icon='devices',
-            i18n_config=lst_config,
-            panel_types=[ConfigPanelType.BAAH_Bsic_Settings],
-        ),
-        ConfigPanel(
             "setting_other",
             lambda: set_other(lst_config, gui_shared_config),
             icon='tune',
@@ -204,6 +197,13 @@ def get_config_list(lst_config: MyConfigger, logArea, parsed_obj_dict) -> list:
                 lst_config, task_instances_map.task_config_name_2_i18n_name, logArea
             ),
             icon='format_list_numbered',
+            i18n_config=lst_config,
+            panel_types=[ConfigPanelType.Daily_Task_Settings],
+        ),
+        ConfigPanel(
+            "setting_emulator",
+            lambda: set_emulator(lst_config),
+            icon='devices',
             i18n_config=lst_config,
             panel_types=[ConfigPanelType.Daily_Task_Settings],
         ),

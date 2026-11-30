@@ -119,9 +119,10 @@ def BAAH_core_process(reread_config_name = None, must_auto_quit = False, msg_que
         启动模拟器
         """
         if _is_PC_app(config.userconfigdict["SERVER_TYPE"]) or config.userconfigdict["TARGET_EMULATOR_PATH"]:
+            wait_sec_after_start = int(config.userconfigdict["WAIT_SEC_AFTER_EMULATOR_START"])
             try:
                 # 以列表形式传命令行参数
-                logging.info({"zh_CN": "启动模拟器", "en_US": "Starting the emulator"})
+                logging.info({"zh_CN": "启动模拟器/游戏程序", "en_US": "Starting the emulator/game"})
                 executor_pid = None
                 need_start_by_baah = True
                 if _is_PC_app(config.userconfigdict["SERVER_TYPE"]):
@@ -145,7 +146,7 @@ def BAAH_core_process(reread_config_name = None, must_auto_quit = False, msg_que
                         activity_name = config.userconfigdict['ACTIVITY_PATH']
                         process_name = activity_name.split("/")[1]
                         subprocess.run("start steam://rungameid/3557620", shell=True)
-                        time.sleep(15)
+                        time.sleep(wait_sec_after_start)
                         ba_process_list = check_if_process_exist("name", process_name)
                         executor_pid = ba_process_list[0].info['pid'] if len(ba_process_list) > 0 else None
                         time.sleep(0.5)
@@ -179,10 +180,10 @@ def BAAH_core_process(reread_config_name = None, must_auto_quit = False, msg_que
                             }))
                             # exe启动游戏
                             emulator_process = subprocess_run([qidongqi_path, game_path], isasync=True)
-                            logging.info({"zh_CN": "模拟器pid: " + str(emulator_process.pid),
-                                        "en_US": "The emulator pid: " + str(emulator_process.pid)})
+                            logging.info({"zh_CN": "游戏程序pid: " + str(emulator_process.pid),
+                                        "en_US": "The game pid: " + str(emulator_process.pid)})
                             executor_pid = emulator_process.pid
-                            time.sleep(5)
+                            time.sleep(wait_sec_after_start)
                     elif config.userconfigdict['TARGET_EMULATOR_PATH']:
                         # 用模拟器路径启动模拟器
                         # 不能用shell，否则得到的是shell的pid
@@ -190,7 +191,7 @@ def BAAH_core_process(reread_config_name = None, must_auto_quit = False, msg_que
                         logging.info({"zh_CN": "模拟器pid: " + str(emulator_process.pid),
                                     "en_US": "The emulator pid: " + str(emulator_process.pid)})
                         executor_pid = emulator_process.pid
-                        time.sleep(5)
+                        time.sleep(wait_sec_after_start)
                 # 检查pid是否存在
                 if not _check_process_exist(executor_pid):
                     logging.warn({"zh_CN": "模拟器启动进程已结束，可能是启动失败，或者是模拟器已经在运行",

@@ -180,6 +180,9 @@ class PushLevel(Task):
                     return
                 # 单次战斗
                 FightQuest(backtopic=lambda: match(page_pic(PageName.PAGE_EVENT)), auto_team = config.userconfigdict["ACTIVITY_AUTO_TEAM"]).run()
+                # 清除弹窗
+                sleep(1)
+                self.clear_popup()
                 # 战斗结束后，期望的now_progress_ind往后推一位,继续探测 click_pos
                 if detect_t == level_ind:
                     # 循环的最后一次不需要往下再翻关卡了（已经通管所有关）

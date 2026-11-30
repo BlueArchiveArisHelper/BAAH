@@ -174,7 +174,10 @@ def screen_shot_to_global(use_config=None, output_png=False):
             image = cv2.imread("./{}".format(filename))
             normalized_img = _normalize_game_screenshot(image, target_config)
             if normalized_img is None or not cv2.imwrite("./{}".format(filename), normalized_img):
-                raise OSError(f"Could not save normalized screenshot: {filename}")
+                logging.warn(istr({
+                    CN: f"保存opencv图像时, {'图像回读为空' if normalized_img is None else '无法保存归一化后的图像'}",
+                    EN: f"Error when saving cv pic, {'read back as None' if normalized_img is None else 'failed to save back'}"
+                }))
     else:
         # 方法二，使用cv2提取PIPE管道中的数据
         # 使用subprocess的Popen调用adb shell命令，并将结果保存到PIPE管道中

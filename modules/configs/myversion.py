@@ -1,18 +1,16 @@
-myversion = "2.5.15"
+myversion = "2.5.16"
 mychangelog = """
 
 # Feat
 
-适配国际服新版本每日免费10体力 | Fit free 10 AP in Global Server
-
-新增任意大于720p的16:9画面兼容模式，前往BAAH-其他设置开启 | Can adapt to any 16:9 image greater than 720p, please go to BAAH-Other Settings to enable this feature
+增加模拟器启动后等待时间的设置输入框 | Add input for waiting time for emulator launched
 
 # Fix
 
-修复战斗通行证领取任务结束后会报错的问题 | Fix exception is raised after battle pass collection tasks
+修复活动关卡通关后奖励页面停顿出现导致任务卡在翻关卡流程的问题 | Fix the event level quest task blocked due to the delay display of reward popup after one level passed
 
 # Update
 
-更新了icons | Update icons
+模拟器设置页面并入每日脚本页签组 | Move emulator setting page into daily task setting tab group
 
 """
