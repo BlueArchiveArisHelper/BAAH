@@ -424,7 +424,15 @@ defaultUserDict = {
     # PC 上的加速器 窗口名称
     "PC_GAME_ACC_WINDOW_NAME":{"d":""},
     # 是否开启任意 16:9 分辨率兼容模式，仅作为门禁判断
-    "ENABLE_169_COMPATIBILITY_MODE":{"d":False}
+    "ENABLE_169_COMPATIBILITY_MODE":{"d":False},
+    # 启动emulator后等待时间
+    "WAIT_SEC_AFTER_EMULATOR_START":{
+        "d": 5,
+        "m":{
+            "from": "SERVER_TYPE",
+            "map": lambda val, parsedjson: 15 if "STEAM" in str(val) else 5
+        }
+    }
 }
 
 # 软件的config里的默认值
