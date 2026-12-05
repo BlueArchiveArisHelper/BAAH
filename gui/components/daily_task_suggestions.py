@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from pathlib import Path
-
+import os
 from nicegui import ui
 
 from modules.AllTask.myAllTask import TaskName
@@ -31,7 +31,9 @@ AP_SPENDING_TASKS = STAMINA_TASKS + (
 DAILY_CLAIM_TASKS = (TaskName.DAILY, TaskName.SOLVE_CHALLENGE)
 DAILY_PROGRESS_TASKS = (TaskName.CAFE, TaskName.TACTICAL_CHALLENGE, TaskName.BOUNTY)
 DAILY_ARENA_TARGET = 5
-DAILY_TASK_COVERED_IMAGE = Path(__file__).resolve().parents[1] / "assets" / "Goods_Icon_Gem_4900_Preset_2.png"
+
+# 得到当前的working directory
+DAILY_TASK_COVERED_IMAGE = Path(os.getcwd()).resolve() / "DATA" / "icons" / "Goods_Icon_Gem_4900_Preset_2.png"
 
 
 @dataclass
