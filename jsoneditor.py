@@ -14,6 +14,7 @@ try:
     # 将当前工作目录切换到脚本所在目录，确保相对路径正确
     if sys.argv and sys.argv[0] and not os.path.isabs(sys.argv[0]):
         # 由于pywebview 重新解析相对入口 sys.argv[0]，得到错误的 ...\python\BAAH\python\BAAH
+        # 所以这里将 sys.argv[0] 转换为绝对路径
         sys.argv[0] = os.path.abspath(sys.argv[0])
     os.chdir(project_dir)
     print(f"Changed working directory to: {os.getcwd()}")

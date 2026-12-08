@@ -33,12 +33,6 @@ web_url = {
         "bilibili":"https://space.bilibili.com/7331920"
     }
 
-# 使用url
-how_to_use_url = {
-    "zh_CN": "https://gitee.com/sammusen/BAAH/blob/main/docs/README_cn.md",
-    "en_US": "https://github.com/sanmusen214/BAAH/blob/main/docs/README_en.md"
-    }
-
 edition = _get_edition()
 
 @ui.refreshable

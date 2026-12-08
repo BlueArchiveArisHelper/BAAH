@@ -166,16 +166,16 @@ class Loginin(Task):
         elif match(button_pic(ButtonName.BUTTON_CONFIRMB)):
             # 点掉确认按钮
             click(button_pic(ButtonName.BUTTON_CONFIRMB))
-        elif match(button_pic(ButtonName.BUTTON_USER_AGREEMENT)):
+        elif ocr_area((682, 480), (720, 502), ocr_lang=OCR_LANG.ZHS)[0].strip()=="同意" and is_server_type_in_group(config, MultiServerType.CNGroup):
             # 用户协议
-            click(button_pic(ButtonName.BUTTON_USER_AGREEMENT))
+            click((int((682+720)/2), int((480+502)/2)))
         elif match(button_pic(ButtonName.BUTTON_QUIT_LAST)):
             # 点掉放弃上次战斗进度按钮
             click(button_pic(ButtonName.BUTTON_QUIT_LAST))
-        elif match(button_pic(ButtonName.BUTTON_LOGIN_BILI)) and is_server_type_in_group(config, MultiServerType.CNBiliSingle):
+        elif ocr_area((622, 380), (660, 404), ocr_lang=OCR_LANG.ZHS)[0].strip()=="登录" and is_server_type_in_group(config, MultiServerType.CNGroup):
             # 点掉B站登录按钮
             # 防止点到上方横幅右侧切换账号按钮，这里睡4s等待横幅消失
-            click(button_pic(ButtonName.BUTTON_LOGIN_BILI), sleeptime=4)
+            click((int((622+660)/2), int((380+404)/2)), sleeptime=4)
         elif self.has_bili_login_banner() and is_server_type_in_group(config, MultiServerType.CNBiliSingle):
             # 如果出现B站登录横幅，睡2s等待横幅消失
             logging.info(istr({
