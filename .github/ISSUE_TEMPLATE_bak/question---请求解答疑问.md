@@ -7,9 +7,9 @@ assignees: ''
 
 ---
 
-常见疑问请见[文档](https://github.com/sanmusen214/BAAH/blob/main/docs/README_cn.md)
+常见疑问请见[文档](https://baah.sanmusen.top/)
 
-Normal questions could be looked in [documentation](https://github.com/sanmusen214/BAAH/blob/main/docs/README_en.md)
+Normal questions could be looked in [documentation](https://baah.sanmusen.top/en_US/)
 
 Describe your question / 描述你的问题:
 [ How to ... ]
