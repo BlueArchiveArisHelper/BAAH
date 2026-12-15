@@ -1,9 +1,9 @@
-myversion = "2.5.17"
+myversion = "2.5.18"
 mychangelog = """
 
 # Fix
 
-修复国服登录确认框点击失败问题 | Fix CN server issue
+修复日服登录时同行活动弹窗卡住问题 | Fix JP server issue with activity popup
 
 # Feat
 
