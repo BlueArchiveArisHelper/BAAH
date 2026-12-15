@@ -143,15 +143,16 @@ class Loginin(Task):
                 filter_item_box = ocr_list[0][2]
                 click(((filter_item_box[0][0] + filter_item_box[1][0]) // 2, (filter_item_box[0][1] + filter_item_box[1][1]) // 2),
                     sleeptime=5)
+            return
         # 确认处在游戏界面
-        elif not check_app_running(config.userconfigdict['ACTIVITY_PATH'], printit=False):
+        if not check_app_running(config.userconfigdict['ACTIVITY_PATH'], printit=False):
             open_app(config.userconfigdict['ACTIVITY_PATH'])
             logging.warn({"zh_CN": "游戏未在前台，尝试打开游戏", "en_US":"The game is not in the foreground, try to open the game"})
             sleep(2)
             screenshot()
-
+            return
         # 大更新
-        elif match(popup_pic(PopupName.POPUP_UPDATE_APP), threshold=0.8):
+        if match(popup_pic(PopupName.POPUP_UPDATE_APP), threshold=0.8):
             if config.userconfigdict["BIG_UPDATE"]:
                 GameUpdate().run()
                 raise EmulatorBlockError(istr({
@@ -163,29 +164,45 @@ class Loginin(Task):
                     CN: "检测到新版本，未开启游戏包体更新，请手动更新",
                     EN: "New version detected, auto update is not enabled, please update manually"
                 }))
-        elif match(button_pic(ButtonName.BUTTON_CONFIRMB)):
+            return
+        if match(button_pic(ButtonName.BUTTON_CONFIRMB)):
             # 点掉确认按钮
             click(button_pic(ButtonName.BUTTON_CONFIRMB))
-        elif ocr_area((682, 480), (720, 502), ocr_lang=OCR_LANG.ZHS)[0].strip()=="同意" and is_server_type_in_group(config, MultiServerType.CNGroup):
+            return
+        # 点掉同行实习按钮
+        ocr_pos = get_correct_asset(config, AssetMappingKeys.LOGIN_TOGETHER_STU_EVENT_OCR)
+        ocr_together_stu_event_popup = ocr_area(
+            ocr_pos[0],ocr_pos[1],ocr_lang=OCR_LANG.EN
+        )
+        if ocr_together_stu_event_popup[0].strip().upper() == get_correct_asset(config, AssetMappingKeys.LOGIN_TOGETHER_STU_EVENT_TEXT).upper():
+            click( 
+                (ocr_pos[0][0] + ocr_pos[1][0])//2 , 
+                (ocr_pos[0][1] + ocr_pos[1][1])//2 
+            )
+        if ocr_area((682, 480), (720, 502), ocr_lang=OCR_LANG.ZHS)[0].strip()=="同意" and is_server_type_in_group(config, MultiServerType.CNGroup):
             # 用户协议
             click((int((682+720)/2), int((480+502)/2)))
-        elif match(button_pic(ButtonName.BUTTON_QUIT_LAST)):
+            return
+        if match(button_pic(ButtonName.BUTTON_QUIT_LAST)):
             # 点掉放弃上次战斗进度按钮
             click(button_pic(ButtonName.BUTTON_QUIT_LAST))
-        elif ocr_area((622, 380), (660, 404), ocr_lang=OCR_LANG.ZHS)[0].strip()=="登录" and is_server_type_in_group(config, MultiServerType.CNGroup):
+            return
+        if ocr_area((622, 380), (660, 404), ocr_lang=OCR_LANG.ZHS)[0].strip()=="登录" and is_server_type_in_group(config, MultiServerType.CNGroup):
             # 点掉B站登录按钮
             # 防止点到上方横幅右侧切换账号按钮，这里睡4s等待横幅消失
             click((int((622+660)/2), int((380+404)/2)), sleeptime=4)
-        elif self.has_bili_login_banner() and is_server_type_in_group(config, MultiServerType.CNBiliSingle):
+            return
+        if self.has_bili_login_banner() and is_server_type_in_group(config, MultiServerType.CNBiliSingle):
             # 如果出现B站登录横幅，睡2s等待横幅消失
             logging.info(istr({
                 CN: "等待B站登录横幅消失",
                 EN: "Waiting for the Bilibili login banner to disappear"
             }))
             sleep(2)
-        elif self.close_activity_event_popup():
+            return
+        if self.close_activity_event_popup():
             pass
-        elif ocr_area([36, 626], [94, 652], ocr_lang = OCR_LANG.ZHS)[0].strip() == "菜单" or ocr_area([36, 626], [94, 652])[0].strip().lower() == "menu":
+        if ocr_area([36, 626], [94, 652], ocr_lang = OCR_LANG.ZHS)[0].strip() == "菜单" or ocr_area([36, 626], [94, 652])[0].strip().lower() == "menu":
             # 检测游戏加载前左下角的菜单字样
             self.meet_login_page = True
             # 执行用户定义的登录界面执行流程
@@ -204,33 +221,35 @@ class Loginin(Task):
                 CN: "点击空白处让游戏加载",
                 EN: "Click on a blank area to let the game load"
             }))
-        elif any([click_word in ocr_area([300, 251], [900, 325])[0].strip().lower() for click_word in self.click_keywords]):
+            return
+        if any([click_word in ocr_area([300, 251], [900, 325])[0].strip().lower() for click_word in self.click_keywords]):
             # 识别到一些关键字弹窗后点击空白处关闭这个弹窗
             click((1250, 40))
             logging.info(istr({
                 CN: "关闭无用弹窗",
                 EN: "Close useless popup"
             }))
-        else:
-            if self.meet_login_page:
+            return
+        
+        if self.meet_login_page:
+            logging.info(istr({
+                CN: "点击空白处",
+                EN: "Click blank point"
+            }))
+            click((1250, 40))
+            return
+        this_screenshot_center = cv_data[height//3:height*2//3, width//3:width*2//3]
+        if self.last_screenshot_center is not None:
+            # 如果这次中心区域和上次一样，说明画面没有变化，可能卡住了，点击空白处
+            similar = 1 - np.sum(np.abs(this_screenshot_center - self.last_screenshot_center)) / np.sum(this_screenshot_center)
+            if similar > 0.99:
                 logging.info(istr({
-                    CN: "点击空白处",
-                    EN: "Click blank point"
+                    CN: "画面长时间无变化，尝试点击空白处",
+                    EN: "The screen has not changed for a long time, try to click on a blank area"
                 }))
                 click((1250, 40))
-                return
-            this_screenshot_center = cv_data[height//3:height*2//3, width//3:width*2//3]
-            if self.last_screenshot_center is not None:
-                # 如果这次中心区域和上次一样，说明画面没有变化，可能卡住了，点击空白处
-                similar = 1 - np.sum(np.abs(this_screenshot_center - self.last_screenshot_center)) / np.sum(this_screenshot_center)
-                if similar > 0.99:
-                    logging.info(istr({
-                        CN: "画面长时间无变化，尝试点击空白处",
-                        EN: "The screen has not changed for a long time, try to click on a blank area"
-                    }))
-                    click((1250, 40))
-            # 初始化/更新中心区域
-            self.last_screenshot_center = this_screenshot_center
+        # 初始化/更新中心区域
+        self.last_screenshot_center = this_screenshot_center
                 
      
     def on_run(self) -> None:
