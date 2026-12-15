@@ -205,6 +205,13 @@ class AssetMappingKeys:
         MultiServerType.CNGroup: (16, 6),
         MultiServerType.Other_groups: (0, 0)
     }
+    # 登陆后同行实习（送学生）弹窗的确认键和已有确认图片不一样，改用ocr
+    LOGIN_TOGETHER_STU_EVENT_OCR = {
+        MultiServerType.Other_groups: ([839, 504], [893, 540])
+    }
+    LOGIN_TOGETHER_STU_EVENT_TEXT = {
+        MultiServerType.Other_groups: "OK"
+    }
 
 
 def get_correct_asset(config, asset_mapping):
