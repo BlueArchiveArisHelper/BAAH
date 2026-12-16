@@ -169,16 +169,6 @@ class Loginin(Task):
             # 点掉确认按钮
             click(button_pic(ButtonName.BUTTON_CONFIRMB))
             return
-        # 点掉同行实习按钮
-        ocr_pos = get_correct_asset(config, AssetMappingKeys.LOGIN_TOGETHER_STU_EVENT_OCR)
-        ocr_together_stu_event_popup = ocr_area(
-            ocr_pos[0],ocr_pos[1],ocr_lang=OCR_LANG.EN
-        )
-        if ocr_together_stu_event_popup[0].strip().upper() == get_correct_asset(config, AssetMappingKeys.LOGIN_TOGETHER_STU_EVENT_TEXT).upper():
-            click( 
-                (ocr_pos[0][0] + ocr_pos[1][0])//2 , 
-                (ocr_pos[0][1] + ocr_pos[1][1])//2 
-            )
         if ocr_area((682, 480), (720, 502), ocr_lang=OCR_LANG.ZHS)[0].strip()=="同意" and is_server_type_in_group(config, MultiServerType.CNGroup):
             # 用户协议
             click((int((682+720)/2), int((480+502)/2)))
@@ -273,4 +263,4 @@ class Loginin(Task):
 
      
     def post_condition(self) -> bool:
-        return match(popup_pic(PopupName.POPUP_LOGIN_FORM)) or match(popup_pic(PopupName.POPUP_LOGIN_FORM_STEAM)) or Page.is_page(PageName.PAGE_HOME)
+        return (match(popup_pic(PopupName.POPUP_LOGIN_FORM)) or match(popup_pic(PopupName.POPUP_LOGIN_FORM_STEAM)) or Page.is_page(PageName.PAGE_HOME))

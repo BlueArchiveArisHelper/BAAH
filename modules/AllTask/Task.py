@@ -105,7 +105,7 @@ class Task:
                 can_back_home = True
                 Task.clear_popup()
             # 如果已经在主页
-            if(Page.is_page(PageName.PAGE_HOME)):
+            if(Page.is_page(PageName.PAGE_HOME) and not Task.has_popup()):
                 logging.info({"zh_CN": "返回主页成功", "en_US":"Successfully returned to the home page"})
                 return True
             # 如果在战斗通行证页面

@@ -10,6 +10,7 @@ import re
 # =====
 from .Loginin import Loginin
 from .CloseInform import CloseInform
+from .CloseStuEvent import CloseStuEvent
 
 class EnterGame(Task):
     """
@@ -80,6 +81,7 @@ class EnterGame(Task):
         # 登录流程
         Loginin().run()
         CloseInform().run()
+        CloseStuEvent().run()
         # 如果登入到游戏，记录资源
         self.record_resources()
         
