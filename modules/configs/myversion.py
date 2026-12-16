@@ -1,4 +1,4 @@
-myversion = "2.5.18"
+myversion = "2.5.19"
 mychangelog = """
 
 # Fix
