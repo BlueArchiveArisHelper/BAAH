@@ -428,10 +428,6 @@ defaultUserDict = {
     # 启动emulator后等待时间
     "WAIT_SEC_AFTER_EMULATOR_START":{
         "d": 5,
-        "m":{
-            "from": "SERVER_TYPE",
-            "map": lambda val, parsedjson: 15 if "STEAM" in str(val) else 5
-        }
     }
 }
 
