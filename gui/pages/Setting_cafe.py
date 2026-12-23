@@ -49,8 +49,10 @@ def set_cafe(config):
         cafe_card(config, 2)
 
     with ui.row().bind_visibility_from(config.userconfigdict, "CAFE_TOUCH"):
-        ui.checkbox(config.get_text("config_cafe_samename_defer")).bind_value(config.userconfigdict, "CAFE_INVITE_SAME_NAME_DELAY")
-        ui.checkbox(config.get_text("config_reversed")).bind_value(config.userconfigdict, "CAFE_INVITE_SAME_NAME_DELAY_REVERSE").bind_visibility_from(config.userconfigdict, "CAFE_INVITE_SAME_NAME_DELAY")
+        ui.checkbox(config.get_text("cafe_touch_before_invite")).bind_value(config.userconfigdict, "CAFE_TOUCH_BEFORE_INVITE")
+        with ui.row().bind_visibility_from(config.userconfigdict, "CAFE_TOUCH_BEFORE_INVITE", backward=lambda enabled: not enabled):
+            ui.checkbox(config.get_text("config_cafe_samename_defer")).bind_value(config.userconfigdict, "CAFE_INVITE_SAME_NAME_DELAY")
+            ui.checkbox(config.get_text("config_reversed")).bind_value(config.userconfigdict, "CAFE_INVITE_SAME_NAME_DELAY_REVERSE").bind_visibility_from(config.userconfigdict, "CAFE_INVITE_SAME_NAME_DELAY")
 
 
     # 关于视角的提示

@@ -299,6 +299,7 @@
     "config_output_log":"ログを/DATA/LOGS/ディレクトリに出力するかどうか",
     "config_screenshot_mode":"スクリーンショットモード",
     "tip_screenshot_mode":"pipe はスクリーンショットをメモリ内で扱い、png は先にファイルへ保存します。pipe で取得できない場合は png を試してください。",
+    "cafe_touch_before_invite": "両店舗でタッチしてから指定順で招待（別衣装・店舗間移動でも順番を変更しない）",
     "config_cafe_samename_defer":"カフェで同じ名前の学生がいる場合、後ろに一人ずらします",
     "config_quick_call_task":"クイックタスク",
     "config_desc_quick_call_task":"エミュレータポートとサーバーを設定した後 、以下のタスクをクリックするとすぐに実行できます（推進タスクは推進開始章を設定する必要があります）",

@@ -16,6 +16,7 @@ class TouchHead(Task):
     def __init__(self, try_touch_epoch=3, name="TouchHead") -> None:
         super().__init__(name)
         self.try_touch_epoch = try_touch_epoch
+        self.status = self.STATUS_ERROR
 
 
     def pre_condition(self) -> bool:
@@ -165,4 +166,7 @@ class TouchHead(Task):
                     func()
 
     def post_condition(self) -> bool:
-        return Page.is_page(PageName.PAGE_CAFE)
+        if not Page.is_page(PageName.PAGE_CAFE):
+            return False
+        self.status = self.STATUS_SUCCESS
+        return True

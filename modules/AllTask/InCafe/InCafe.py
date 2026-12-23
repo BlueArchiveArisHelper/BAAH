@@ -1,145 +1,146 @@
 from DATA.assets.PageName import PageName
 from DATA.assets.ButtonName import ButtonName
-from DATA.assets.PopupName import PopupName
 
 from modules.AllPage.Page import Page
 from modules.AllTask.InCafe.InviteStudent import InviteStudent
 from modules.AllTask.Task import Task
 from modules.utils.log_utils import logging
-from modules.utils import click, swipe, match, page_pic, button_pic, popup_pic, sleep, config, match_pixel, istr, CN, EN
+from modules.utils import (click, match, button_pic, config, istr, CN, EN,
+                           get_screenshot_cv_data, MultiServerType)
 
 # =====
 
 from .CollectPower import CollectPower
 from .TouchHead import TouchHead
 from .BuyTicket import BuyTicket
+from .InviteDialog import current_room
 
 
 class InCafe(Task):
     def __init__(self, name="InCafe", pre_times = 3, post_times = 3) -> None:
         super().__init__(name, pre_times, post_times)
+        self.status = self.STATUS_ERROR
         self.collect = config.userconfigdict["CAFE_COLLECT"]
         self.touch = config.userconfigdict["CAFE_TOUCH"]
+        self.japanese = config.userconfigdict.get("SERVER_TYPE") in MultiServerType.JapanGroup
+        self.both_rooms_touched = False
 
     def pre_condition(self) -> bool:
         return self.back_to_home()
     
-    def cafe_process(self, invite_seq, is_buy_ticket, invite_seq_buy):
-        """一处咖啡馆除了领取体力之外的所有流程"""
-        # 摸头  -> 邀请学生 --> 摸头 --> 买邀请卷 --> 邀请学生 --> 摸头
-        #    |-x-> 结束             |        |-x->结束 |    e-> 结束
-        #                |-e->------|        |-e-------|
-        # x: 设置为否
-        # e: 操作失败
-        if not self.touch:
-            logging.info(istr({
-                CN: "设置的咖啡馆不摸头，结束",
-                EN: "the setup file sets the cafe without touching head, ending"
-            }))
-            return
-        # 摸头
-        TouchHead().run()
-        # 邀请学生+摸头
-        if invite_seq != 0:
-            invite_cafe1 = InviteStudent(invite_seq-1)
-            invite_cafe1.run()
-            if invite_cafe1.status != Task.STATUS_SUCCESS:
-                logging.warn(istr({
-                    CN: "邀请学生失败，跳过第二次摸头",
-                    EN: "Failed to invite student, skip the second touch head"
-                }))
-            else:
-                TouchHead(try_touch_epoch=1).run()
-        else:
-            logging.info(istr({
-                CN: "设置的普通邀请卷不邀请学生，判断是否购买邀请卷",
-                EN: "the setup file sets the cafe without inviting student, check whether to buy invite ticket"
-            }))
-        
-        # 买邀请卷+邀请学生+摸头
-        if not is_buy_ticket:
-            logging.info(istr({
-                CN: "设置的咖啡馆不购买邀请券，结束",
-                EN: "the setup file sets the cafe without buying invite ticket, ending"
-            }))
-            return
-        logging.info(istr({
-            CN: "开始购买邀请券",
-            EN: "Start to buy invite ticket"
-        }))
+    def invite_and_touch(self, seq, paid=False):
+        if not seq:
+            return True
+        invitation = InviteStudent(seq - 1, buy_ticket_used=paid,
+                                   both_rooms_touched=self.both_rooms_touched)
+        invitation.run()
+        if invitation.status != Task.STATUS_SUCCESS:
+            logging.warn(istr({CN: "邀请学生失败，跳过补摸", EN: "Invite failed, skipping extra pat"}))
+            return Page.is_page(PageName.PAGE_CAFE)
+        return self.touch_students(epochs=1)
+
+    @staticmethod
+    def touch_students(epochs=3):
+        touch = TouchHead(try_touch_epoch=epochs)
+        touch.run()
+        return touch.status == Task.STATUS_SUCCESS
+
+    def invite_in_room(self, room):
+        """每次成功邀请后立即补摸，避免下一张券替换刚到场的学生。"""
+        cfg = config.userconfigdict
+        if not self.invite_and_touch(cfg[f"CAFE{room}_INVITE_SEQ"]):
+            return False
+        if not cfg[f"CAFE{room}_BUY_INVITE_TICKET"]:
+            return True
         buy_ticket = BuyTicket()
         buy_ticket.run()
         if buy_ticket.status != Task.STATUS_SUCCESS:
-            logging.warn(istr({
-                CN: "购买邀请券失败，尝试直接使用",
-                EN: "Failed to buy invite ticket， try to use directly"
-            }))
-        if invite_seq_buy != 0:
-            invite_cafe1_buy = InviteStudent(invite_seq_buy-1, buy_ticket_used=True)
-            invite_cafe1_buy.run()
-            if invite_cafe1_buy.status != Task.STATUS_SUCCESS:
-                logging.warn(istr({
-                    CN: "邀请学生失败，结束",
-                    EN: "Failed to invite student, 结束"
-                }))
-                return
-            else:
-                TouchHead(try_touch_epoch=1).run()
+            logging.warn(istr({CN: "购买邀请券失败，尝试直接使用",
+                               EN: "Purchase failed, trying an existing ticket"}))
+        return self.invite_and_touch(cfg[f"CAFE{room}_BUY_INVITE_SEQ"], paid=True)
+
+    def switch_room(self, room):
+        # 两馆切换按钮位置相同，文字只差店号，普通匹配阈值可能同时命中。
+        # 对比进入时的匹配度，未确认切换成功前不使用目标馆的邀请券。
+        def arrived():
+            if not Page.is_page(PageName.PAGE_CAFE) or self.has_popup():
+                return False
+            if self.japanese:
+                return current_room(get_screenshot_cv_data()) == room
+            found, (x, y), score = match(button_pic(ButtonName.BUTTON_CAFE_SET_ROOM),
+                                        threshold=0.6, returnpos=True)
+            if not found or abs(x - self.switch_pos[0]) > 12 or abs(y - self.switch_pos[1]) > 5:
+                return False
+            in_first = score >= self.first_score - 0.01
+            return in_first if room == 1 else not in_first
+
+        logging.info(istr({CN: f"切换到咖啡馆 {room}", EN: f"Switching to cafe {room}"}))
+        click(self.switch_pos, sleeptime=1)
+        click((247, 165))
+        if not self.run_until(self.clear_popup, arrived):
+            logging.warn(istr({CN: "无法确认切换结果，停止咖啡馆任务",
+                               EN: "Cannot verify cafe switch, stopping cafe task"}))
+            return False
+        return True
+
+    def visit_rooms(self):
+        # 换装可能替换本馆学生，跨馆邀请可能带走另一馆的学生。
+        # 在第一次邀请前摸完两馆，同一次运行中每馆只做一次完整摸头。
+        self.both_rooms_touched = False
+        if self.japanese:
+            self.clear_popup()
+            screen = get_screenshot_cv_data()
+            if screen is None or self.has_popup():
+                return False
+            initial = current_room(screen)
+            self.switch_pos = (140, 104)
+            if initial == 2 and not self.switch_room(1):
+                return False
+            if initial is None and match(button_pic(ButtonName.BUTTON_CAFE_SET_ROOM), threshold=0.7):
+                logging.warn(istr({CN: "无法确认当前店号，停止邀请",
+                                   EN: "Cannot verify cafe number, stopping invitations"}))
+                self.touch_students()
+                return False
+        if not self.touch_students():
+            return False
+        self.clear_popup()
+        if self.japanese:
+            has_second = initial is not None
         else:
-            logging.info(istr({
-                CN: f"设置的购买邀请卷不邀请学生，结束",
-                EN: f"The setup file sets the cafe without inviting student with bought invite ticket, ending"
-            }))
-
-
-
+            has_second, self.switch_pos, self.first_score = match(
+                button_pic(ButtonName.BUTTON_CAFE_SET_ROOM), returnpos=True)
+        cfg = config.userconfigdict
+        invite_first = (cfg["CAFE1_INVITE_SEQ"] or cfg["CAFE1_BUY_INVITE_TICKET"])
+        invite_second = (cfg["CAFE2_INVITE_SEQ"] or cfg["CAFE2_BUY_INVITE_TICKET"])
+        defer_first = has_second and cfg["CAFE_TOUCH_BEFORE_INVITE"]
+        if invite_first and not defer_first and not self.invite_in_room(1):
+            return False
+        if not has_second:
+            return True
+        if not self.switch_room(2) or not self.touch_students():
+            return False
+        self.both_rooms_touched = True
+        if invite_first and defer_first:
+            if not self.switch_room(1) or not self.invite_in_room(1):
+                return False
+            if invite_second and not self.switch_room(2):
+                return False
+        return not invite_second or self.invite_in_room(2)
 
     def on_run(self) -> None:
         # 进入咖啡厅
-        self.run_until(
-            # 恰好是主页中的咖啡厅按钮，而又不是咖啡厅里的编辑按钮
+        if not self.run_until(
             lambda: click((116, 687)) and click(Page.MAGICPOINT, sleeptime=1.5),
             lambda: Page.is_page(PageName.PAGE_CAFE),
-        )
-        # 清除"今天到场的学生"弹窗
+        ):
+            return
         self.clear_popup()
         # 可能进入编辑模式，右上退出编辑模式
         click((1171, 95))
-        # 收集体力
         if self.collect:
             CollectPower().run()
-        else:
-            logging.info(istr({
-                CN: "设置的咖啡馆不收集体力",
-                EN: "The setup file sets the cafe without collecting power"
-            })) 
-        # 处理第一个咖啡厅
-        self.cafe_process(
-            invite_seq=config.userconfigdict["CAFE1_INVITE_SEQ"],
-            is_buy_ticket=config.userconfigdict["CAFE1_BUY_INVITE_TICKET"],
-            invite_seq_buy=config.userconfigdict["CAFE1_BUY_INVITE_SEQ"]
-        )
-        # 清除弹窗
-        self.clear_popup()
-        # 检测是否有第二个咖啡厅
-        if not match(button_pic(ButtonName.BUTTON_CAFE_SET_ROOM)):
-            logging.info(istr({
-                CN: "没有识别第二个咖啡厅，跳过第二个咖啡厅环节",
-                EN: "No second cafe is ocr, skip the part of entering the second cafe"
-            }))
-            return
-        # 进入第二个咖啡厅
-        logging.info({"zh_CN": "进入第二个咖啡厅", "en_US": "Entering the second cafe"})
-        click(button_pic(ButtonName.BUTTON_CAFE_SET_ROOM), sleeptime=1)
-        click((247, 165))
-        # 清除弹窗
-        self.clear_popup()
-        # 处理第二个咖啡厅
-        self.cafe_process(
-            invite_seq=config.userconfigdict["CAFE2_INVITE_SEQ"],
-            is_buy_ticket=config.userconfigdict["CAFE2_BUY_INVITE_TICKET"],
-            invite_seq_buy=config.userconfigdict["CAFE2_BUY_INVITE_SEQ"]
-        )
+        if not self.touch or self.visit_rooms():
+            self.status = self.STATUS_SUCCESS
 
     def post_condition(self) -> bool:
         return self.back_to_home()

@@ -299,6 +299,7 @@
     "config_output_log":"Save logs to /DATA/LOGS/",
     "config_screenshot_mode":"Screenshot Mode",
     "tip_screenshot_mode":"pipe keeps each screenshot in memory. png saves it to a file first. If pipe screenshots fail on an emulator, try png.",
+    "cafe_touch_before_invite": "Pat both cafes before inviting by position, including alternate outfits and transfers",
     "config_cafe_samename_defer":"If that student is already in the cafe, invite the next one down",
     "config_quick_call_task":"Quick Call Task",
     "config_desc_quick_call_task":"Run a single task right now, without starting your whole pipeline. The push (Explore) tasks also need a start chapter and stage which are set on Explore Configuration.",

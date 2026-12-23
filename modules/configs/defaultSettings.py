@@ -269,7 +269,9 @@ defaultUserDict = {
     # 购买后邀请的学生
     "CAFE1_BUY_INVITE_SEQ":{"d":3},
     "CAFE2_BUY_INVITE_SEQ":{"d":4},
-    # 咖啡馆邀请发生同名时是否向后顺延邀请序号
+    # 先摸完已开放的咖啡馆，再按原序号邀请（包括换装和跨馆）
+    "CAFE_TOUCH_BEFORE_INVITE":{"d":True},
+    # 关闭优先摸头时保留旧的同名顺延选项
     "CAFE_INVITE_SAME_NAME_DELAY":{"d":False},
     # 咖啡馆邀请顺延时是否逆向（向前一位顺延）
     "CAFE_INVITE_SAME_NAME_DELAY_REVERSE":{"d":False},

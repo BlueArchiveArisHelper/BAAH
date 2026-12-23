@@ -299,6 +299,7 @@
     "config_output_log":"是否输出日志到/DATA/LOGS/目录下",
     "config_screenshot_mode":"截图模式",
     "tip_screenshot_mode":"pipe 模式将截图保存在内存中，png 模式先将截图保存为文件。若模拟器在 pipe 模式下截图失败，可尝试 png 模式。",
+    "cafe_touch_before_invite": "先摸完两馆再按原序号邀请（换装和跨馆不顺延）",
     "config_cafe_samename_defer":"咖啡馆邀请时如果同名学生已在场是否往后推延一位序号",
     "config_quick_call_task":"小工具",
     "config_desc_quick_call_task":"配置过模拟器端口和区服后，以下非日常类型的任务点击即可执行（推图任务需要配置推图起始关卡）",

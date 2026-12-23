@@ -515,6 +515,7 @@
     "SAVE_LOG_TO_FILE": false,
     "SHOP_NORMAL_BUYALL": false,
     "SHOP_CONTEST_BUYALL": false,
+    "CAFE_TOUCH_BEFORE_INVITE": true,
     "CAFE_INVITE_SAME_NAME_DELAY": false,
     "CRAFT_USE_QUICK": false,
     "ONE_CLICK_RAID": [],
