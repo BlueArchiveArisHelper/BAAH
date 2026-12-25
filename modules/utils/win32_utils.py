@@ -1,4 +1,4 @@
-# NOTE: PC 截图不进行适应任何 16：9 图像的图片缩放（窗口本身大小能直接改）
+# NOTE: PC 截图不进行适应任何 16：9 图像的图片缩放（不用走_normalize_game_screenshot，窗口本身大小能直接改）
 from modules.utils.log_utils import logging, istr, CN, EN
 from modules.configs.MyConfig import config
 from .screen_geometry import is_169ratio, to_native_point, is_720p
@@ -33,7 +33,6 @@ from PIL import ImageGrab
 import time
 import numpy as np
 import cv2
-import pythoncom
 
 def _get_is_auto_set_pc_window_name(use_config):
     """获取当前是否开启自动转换至游戏标题"""
@@ -129,6 +128,11 @@ def _wrap_activate_window(func):
                 use_config = config
             window_title = _get_target_window_title(use_config)  # use_config.userconfigdict["ACTIVITY_PATH"].split("/")[0]
             hwnd = _get_hwnd(window_title)
+            if not hwnd:
+                logging.warn(istr({
+                    CN: f"未找到窗口: {window_title}, 这可能是你没有以管理员运行 BAAH，或者你选错了服务器或窗口标题",
+                    EN: f"Window not found: {window_title}, this may be because you did not run BAAH as administrator, or you selected the wrong server or window title"
+                }))
 
             # 2. 恢复窗口（如果它被最小化）
             if win32gui.IsIconic(hwnd):
@@ -140,19 +144,15 @@ def _wrap_activate_window(func):
                 }))
                 time.sleep(0.5)
             
-            foreground_hwnd = win32gui.GetForegroundWindow()
-            if foreground_hwnd != hwnd:
-                # 3. 将窗口设置为前景窗口（激活）
-                pythoncom.CoInitialize()
-                # win32gui.SetForegroundWindow(hwnd)
-                win32gui.SetWindowPos(hwnd, win32con.HWND_TOPMOST, 0, 0, 0, 0, win32con.SWP_NOSIZE | win32con.SWP_NOMOVE)
-                # print(f"窗口已激活")
-                logging.info(istr({
-                    CN: "窗口已激活",
-                    EN: "Window is activate"
-                }))
+            if win32gui.GetForegroundWindow() != hwnd:
+                win32gui.SetForegroundWindow(hwnd)
                 time.sleep(0.5)
-                pythoncom.CoUninitialize()
+
+            if win32gui.GetForegroundWindow() != hwnd:
+                logging.error(istr({
+                    CN: f"目标窗口({window_title})仍未在前台",
+                    EN: f"The target window ({window_title}) is still not in the foreground",
+                }))
 
             # 设置1280*720分辨率
             client_window_info = _get_window_client_pos(window_title)
@@ -163,6 +163,9 @@ def _wrap_activate_window(func):
                     EN: "Change resolution to 1280*720"
                 }))
                 _change_window_client_size(window_title)
+
+        except win32gui.error as e:
+            logging.error(f"PC window setup failed: {e}\n{traceback.format_exc()}")
         except Exception as e:
             logging.error(f"wrap Exception: {str(e)}\n{traceback.format_exc()}")
         result = func(*args, **kwargs)
