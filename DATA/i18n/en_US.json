@@ -364,6 +364,7 @@
     "text_log": "Text Log",
     "text_description": "Description",
     "text_screenshot": "Screenshot",
+    "notice_screencut_drag": "Open the image window from the Windows taskbar, then drag with the left mouse button to select an area.",
     "text_start": "Start",
     "text_stop": "Stop",
     "text_search": "Search",
