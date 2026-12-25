@@ -364,6 +364,7 @@
     "text_log": "テキストログ",
     "text_description": "説明",
     "text_screenshot": "スクリーンショット",
+    "notice_screencut_drag": "画面下部のWindowsタスクバーから画像ウィンドウを開き、マウスの左ボタンでドラッグして切り取る範囲を選択してください。",
     "text_start": "開始",
     "text_stop": "停止",
     "text_search": "検索",

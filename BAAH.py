@@ -14,6 +14,9 @@ def handle_error_mention(e, print_method):
         if "(5," in e:
             print_method("错误提示(pywintypes.error): 请以管理员模式运行BAAH！")
             print_method("Error Mention(pywintypes.error): Please make sure to run BAAH as administrator!")
+        if "1400" in e: 
+            print_method("错误提示(1400): 请以管理员模式运行BAAH！")
+            print_method("Error Mention(1400): Please make sure to run BAAH as administrator!")
     except Exception as newe:
         print("Error when mention error msg: " + str(newe))
 

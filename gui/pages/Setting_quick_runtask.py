@@ -2,7 +2,7 @@ from nicegui import ui
 from gui.components.fast_run_task_buttons import show_fast_run_task_buttons, TaskName
 
 import cv2
-from gui.components.cut_screenshot import cut_screenshot, test_screencut
+from gui.components.cut_screenshot import cut_screenshot
 from gui.components.list_edit_area import list_edit_area
 import os
 import subprocess
@@ -31,7 +31,13 @@ def set_quick_runtask(config, real_taskname_to_show_taskname, logArea):
     
     # 将截图功能内嵌进GUI
     with ui.row():
-        ui.button(config.get_text("text_screenshot"), on_click=lambda: test_screencut(config))
+        ui.button(config.get_text("text_screenshot"), on_click=lambda: cut_screenshot(
+        inconfig=config,
+        left_click=True,
+        right_click=True,
+        quick_return=False,
+        show_notification=True
+        ))
 
     async def restart_adb_server():
         subprocess.run([config.userconfigdict['ADB_PATH'], "kill-server"])

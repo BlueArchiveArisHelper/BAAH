@@ -1,6 +1,6 @@
 from nicegui import ui, run
 import cv2
-from gui.components.cut_screenshot import cut_screenshot, test_screencut
+from gui.components.cut_screenshot import cut_screenshot
 from gui.components.list_edit_area import list_edit_area
 from gui.components.background_settings import background_settings
 from gui.components.modern_ui import all_configs_tag, info_tip, notice_box

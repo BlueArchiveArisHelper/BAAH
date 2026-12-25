@@ -1,5 +1,7 @@
 ## Pull Request Checklist (Only keep English version or Chinese version)
 
+[ ] Please see this docs (docs\README_dev.md) to understand the agreement on PR of this project.
+
 [ ] This PR helps other users accomplish their tasks beyond addressing my own preferences.
 
 [ ] I understand the code and functionality in this PR and know where the changes fit into BAAH's workflow.
@@ -13,6 +15,8 @@
 [ ] Please describe the target, content, validation of this PR.
 
 ## PR 须知（只需保留英语版本或中文版本之一）
+
+[ ] 请阅读这份文档 (docs\README_dev.md) 以了解此项目的PR规定。
 
 [ ] 请确认：作为PR的发起者，此项PR内容不仅是我想要增加的个性化内容，而是它能够普适地帮助其他使用者以完成他们想要的功能
 

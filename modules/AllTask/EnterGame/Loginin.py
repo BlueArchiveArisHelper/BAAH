@@ -54,9 +54,22 @@ class Loginin(Task):
                 break
         # 检测是否存在进度条，靠break时右侧的像素点灰度值判断（小于150
         return blue_points
+
+    def close_network_error_popup(self):
+        """登陆时网络不畅会有个重试弹窗，返回是否触发了点击"""
+        # 目前只在国服看到了，是类似账号框架的弹窗，而不是游戏UI风格弹窗
+        if is_server_type_in_group(config, MultiServerType.CNGroup):
+            if ocr_area((699, 390), (789, 425), ocr_lang=OCR_LANG.ZHS)[0].strip() == "重试":
+                logging.info(istr({
+                    CN: "检测到网络不畅弹窗，尝试点击重试按钮",
+                    EN: "Detect network error popup, try to click the retry button"
+                }))
+                click((int((699+789)/2), int((390+425)/2)))
+                return True
+        return False
         
     def close_activity_event_popup(self):
-        """关闭登陆时的活动弹窗"""
+        """关闭登陆时的活动弹窗,返回是否触发了点击"""
         # 判断关键区域
         event_check_region = get_correct_asset(config, AssetMappingKeys.LOGIN_EVENT_CHECK_REGION)
         event_button_text = ocr_area(*event_check_region)[0].strip().lower()
@@ -69,6 +82,7 @@ class Loginin(Task):
                 EN: "STEAM,Try to click the close button in the upper right corner of the event popup位置"
             }))
             click(event_close_pos)
+            return True
         if any([eachv in event_button_text for eachv in ["√", "v", "y", "r"]]):
             logging.info(istr({
                 CN: "检测到活动弹窗，点击左下角勾选框",
@@ -77,6 +91,33 @@ class Loginin(Task):
             click(get_correct_asset(config, AssetMappingKeys.LOGIN_EVENT_CHECKBOX_POS))
             return True
         return False
+
+    def close_agreement_popup(self):
+        """同意用户协议，返回是否发生了点击"""
+        clicked = False
+        if is_server_type_in_group(config, MultiServerType.CNGroup):
+            if ocr_area((682, 480), (720, 502), ocr_lang=OCR_LANG.ZHS)[0].strip()=="同意":
+                # 用户协议
+                click((int((682+720)/2), int((480+502)/2)))
+                clicked = True
+        if is_server_type_in_group(config, MultiServerType.JPSingle):
+            # 日服模拟器全屏协议通知
+            if ocr_area([703, 645], [770, 686], ocr_lang=OCR_LANG.ZHS)[0].strip()=="同意":
+                # 用户协议
+                click((int((703+770)/2), int((645+686)/2)))
+                clicked = True
+        if is_server_type_in_group(config, MultiServerType.PC_EXE_JPSingle):
+            # 日服PC半屏协议通知
+            if ocr_area([654, 472], [717, 498], ocr_lang=OCR_LANG.ZHS)[0].strip()=="同意":
+                # 用户协议
+                click((int((654+717)/2), int((472+498)/2)))
+                clicked = True
+        if clicked:
+            logging.info(istr({
+                CN: "点击同意按钮",
+                EN: "Click agreement button"
+            }))
+        return clicked
             
      
     def pre_condition(self) -> bool:
@@ -169,9 +210,8 @@ class Loginin(Task):
             # 点掉确认按钮
             click(button_pic(ButtonName.BUTTON_CONFIRMB))
             return
-        if ocr_area((682, 480), (720, 502), ocr_lang=OCR_LANG.ZHS)[0].strip()=="同意" and is_server_type_in_group(config, MultiServerType.CNGroup):
-            # 用户协议
-            click((int((682+720)/2), int((480+502)/2)))
+        if self.close_agreement_popup():
+            # 同意协议
             return
         if match(button_pic(ButtonName.BUTTON_QUIT_LAST)):
             # 点掉放弃上次战斗进度按钮
@@ -190,8 +230,8 @@ class Loginin(Task):
             }))
             sleep(2)
             return
-        if self.close_activity_event_popup():
-            pass
+        if self.close_network_error_popup():
+            return
         if ocr_area([36, 626], [94, 652], ocr_lang = OCR_LANG.ZHS)[0].strip() == "菜单" or ocr_area([36, 626], [94, 652])[0].strip().lower() == "menu":
             # 检测游戏加载前左下角的菜单字样
             self.meet_login_page = True
@@ -211,6 +251,11 @@ class Loginin(Task):
                 CN: "点击空白处让游戏加载",
                 EN: "Click on a blank area to let the game load"
             }))
+            return
+        if self.close_activity_event_popup():
+            # 识别活动整屏的逻辑放到登录界面的判断之后
+            # 该方法可能会点击左下角的 “不再显示”勾选框，或者点击右上角的关闭按钮
+            # 为了避免点到登录界面的左下角“更换账号”按钮，需要在登录界面之后再判断活动弹窗
             return
         if any([click_word in ocr_area([300, 251], [900, 325])[0].strip().lower() for click_word in self.click_keywords]):
             # 识别到一些关键字弹窗后点击空白处关闭这个弹窗
@@ -238,6 +283,9 @@ class Loginin(Task):
                     EN: "The screen has not changed for a long time, try to click on a blank area"
                 }))
                 click((1250, 40))
+            return
+
+        #------
         # 初始化/更新中心区域
         self.last_screenshot_center = this_screenshot_center
                 

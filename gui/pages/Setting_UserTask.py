@@ -1,5 +1,4 @@
 from nicegui import ui
-from gui.components.cut_screenshot import test_screencut
 from gui.components.modern_ui import info_tip
 
 def set_usertask(config, parsed_obj_dict):

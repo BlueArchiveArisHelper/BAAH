@@ -364,6 +364,7 @@
     "text_log": "日志",
     "text_description": "说明",
     "text_screenshot": "截图",
+    "notice_screencut_drag": "请打开底部windows栏弹出的图片窗口，使用左键拖拽截图，图片会自动保存",
     "text_start": "开始",
     "text_stop": "停止",
     "text_search": "搜索",
