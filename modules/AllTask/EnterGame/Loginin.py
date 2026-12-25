@@ -91,6 +91,33 @@ class Loginin(Task):
             click(get_correct_asset(config, AssetMappingKeys.LOGIN_EVENT_CHECKBOX_POS))
             return True
         return False
+
+    def close_agreement_popup(self):
+        """同意用户协议，返回是否发生了点击"""
+        clicked = False
+        if is_server_type_in_group(config, MultiServerType.CNGroup):
+            if ocr_area((682, 480), (720, 502), ocr_lang=OCR_LANG.ZHS)[0].strip()=="同意":
+                # 用户协议
+                click((int((682+720)/2), int((480+502)/2)))
+                clicked = True
+        if is_server_type_in_group(config, MultiServerType.JPSingle):
+            # 日服模拟器全屏协议通知
+            if ocr_area([703, 645], [770, 686], ocr_lang=OCR_LANG.ZHS)[0].strip()=="同意":
+                # 用户协议
+                click((int((703+770)/2), int((645+686)/2)))
+                clicked = True
+        if is_server_type_in_group(config, MultiServerType.PC_EXE_JPSingle):
+            # 日服PC半屏协议通知
+            if ocr_area([654, 472], [717, 498], ocr_lang=OCR_LANG.ZHS)[0].strip()=="同意":
+                # 用户协议
+                click((int((654+717)/2), int((472+498)/2)))
+                clicked = True
+        if clicked:
+            logging.info(istr({
+                CN: "点击同意按钮",
+                EN: "Click agreement button"
+            }))
+        return clicked
             
      
     def pre_condition(self) -> bool:
@@ -183,9 +210,8 @@ class Loginin(Task):
             # 点掉确认按钮
             click(button_pic(ButtonName.BUTTON_CONFIRMB))
             return
-        if ocr_area((682, 480), (720, 502), ocr_lang=OCR_LANG.ZHS)[0].strip()=="同意" and is_server_type_in_group(config, MultiServerType.CNGroup):
-            # 用户协议
-            click((int((682+720)/2), int((480+502)/2)))
+        if self.close_agreement_popup():
+            # 同意协议
             return
         if match(button_pic(ButtonName.BUTTON_QUIT_LAST)):
             # 点掉放弃上次战斗进度按钮
