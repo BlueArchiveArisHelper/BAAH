@@ -118,7 +118,20 @@ class Loginin(Task):
                 EN: "Click agreement button"
             }))
         return clicked
-            
+
+    def _check_CN_word_in_JP_server(self):
+        """检查日服是否识别到了中文的咖啡厅二字（应该是片假），是的话说明用了汉化"""
+        if is_server_type_in_group(config, MultiServerType.JapanGroup):
+            # 主页中左下咖啡厅
+            ocr_area_pos_xy = ([71, 676], [128, 701])
+            ocr_results = ocr_area(ocr_area_pos_xy[0], ocr_area_pos_xy[1], ocr_lang=OCR_LANG.ZHS)
+            if "咖啡" in ocr_results[0]:
+                raise Exception(istr({
+                    CN: "不支持BA日服汉化！",
+                    EN: "Do not support other languages on Japan Server!"
+                }))
+                return True
+        return False
      
     def pre_condition(self) -> bool:
         if(self.post_condition()):
@@ -205,6 +218,8 @@ class Loginin(Task):
                     CN: "检测到新版本，未开启游戏包体更新，请手动更新",
                     EN: "New version detected, auto update is not enabled, please update manually"
                 }))
+            return
+        if self._check_CN_word_in_JP_server():
             return
         if match(button_pic(ButtonName.BUTTON_CONFIRMB)):
             # 点掉确认按钮
