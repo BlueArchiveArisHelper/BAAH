@@ -11,6 +11,7 @@ from ..components.check_update import only_check_version
 from ..components.exec_arg_parse import check_token_dialog
 from ..components.send_quick_refer_to_desktop import send_quick_call_to_desktop,fake_delete_config
 from ..components.web_dark_mode import apply_dark_mode, change_dark_mode
+from ..components.check_update import valid_mirror_pawd
 from modules.utils.data_utils import encrypt_data, decrypt_data
 from modules.utils import _get_edition
 from ..define import gui_shared_config
@@ -128,17 +129,22 @@ def render_json_list():
                             ui.notify("Update finished, please restart the container")
                         except Exception as e:
                             ui.notify(f"Failed to update: {e}", type="warning")
+
+                    def save_and_check_mirrorkey():
+                        gui_shared_config.save_software_config()
+                        k=decrypt_data(gui_shared_config.softwareconfigdict[ "SEC_KEY_M"], gui_shared_config.softwareconfigdict["ENCRYPT_KEY"])
+                        valid_mirror_pawd(k)
                         
                     if edition == "windows-pyinstaller":
                         # Mirror 密钥复用可换行表单行，避免源码目录含 EXE 时固定宽度输入框撑破侧栏。
                         with form_row():
-                            ui.input(gui_shared_config.get_text("mirror_desc"), password=True, placeholder="Mirror Key", password_toggle_button=True,
-                                    on_change = gui_shared_config.save_software_config
+                            ui.input(gui_shared_config.get_text("mirror_desc"), password=True, placeholder="Mirror Key", password_toggle_button=True
                                     ).bind_value(gui_shared_config.softwareconfigdict, "SEC_KEY_M", 
                                                 forward=lambda val: encrypt_data(val, gui_shared_config.softwareconfigdict["ENCRYPT_KEY"]),
                                                 backward=lambda val: decrypt_data(val, gui_shared_config.softwareconfigdict["ENCRYPT_KEY"])
                                 ).style("width: 450px")
                             ui.link(text="Mirror", target = "https://mirrorchyan.com/zh/get-start", new_tab=True)
+                            ui.button(gui_shared_config.get_text("CHECK_MIRROR_KEY"), on_click=save_and_check_mirrorkey)
                             
 
             with surface('baah-home-configs'):
