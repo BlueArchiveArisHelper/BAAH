@@ -1,8 +1,10 @@
-myversion = "2.5.22"
+myversion = "2.5.23"
 mychangelog = """
 
-# Fix
+# Update
 
-修复部分角色作为主页live2D时弹窗判断错误问题。| Fix issue about popup judgement if some students are selected as home page live2D
+增加 mirror酱 cdkey 检查按钮 | Add button to check mirror chyan cdkey
+
+增加日服不能使用汉化的识别提醒 | Metion invalid lang pack in JP server
 
 """

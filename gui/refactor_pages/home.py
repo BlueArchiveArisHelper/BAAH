@@ -100,7 +100,7 @@ def render_json_list():
                                     on_change=handle_auto_update_change
                                 )
                     render_update_operation_buttons()
-                    # TODO: 改成服务器启动时检查更新
+                    # 检查更新
                     ui.timer(0.5, show_release, once=True)
                     
                     # Container: 容器启动时更新
