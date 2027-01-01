@@ -512,8 +512,8 @@ def BAAH_core_process(reread_config_name = None, must_auto_quit = False, msg_que
                     EN: "Game server: " + config.userconfigdict["SERVER_TYPE"],
                 }))
                 content.append(istr({
-                    CN: "错误信息: " + str(e),
-                    EN: "Error Message: " + str(e),
+                    CN: f"错误信息{str(e)}: " + str(traceback.format_exc()),
+                    EN: f"Error Message{str(e)}: " + str(traceback.format_exc()),
                 }))
                 logging.info(notificationer.send("\n".join(content), title=istr({CN: "BAAH任务失败", EN: "BAAH Error"})))
                 logging.info({"zh_CN": "通知发送结束", "en_US": "The notification has been sent"})

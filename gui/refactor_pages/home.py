@@ -97,7 +97,7 @@ def render_json_list():
                                 ui.checkbox(
                                     gui_shared_config.get_text("container_auto_update"),
                                     value=os.path.exists('.enable_auto_update'),
-                                    on_change=handle_auto_update_change
+                                    on_change=lambda: handle_auto_update_change()
                                 )
                     render_update_operation_buttons()
                     # 检查更新
